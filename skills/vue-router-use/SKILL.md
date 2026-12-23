@@ -5,7 +5,7 @@ model: sonnet
 effort: high
 metadata:
   author: ParkYoungWoong
-  version: 1.1.0
+  version: 1.2.0
 ---
 
 # Vue Router 사용 규칙
@@ -13,14 +13,14 @@ metadata:
 > 참고: https://www.heropy.dev/p/2Hstmu
 
 기존 Vue 3(Vite) 프로젝트에 Vue Router를 도입하거나, 라우트/레이아웃/내비게이션 등
-부분 기능을 추가하는 스킬. Vue Router **5.3.1** 기준이다(5.2 이상이면 내용이 같다).
+부분 기능을 추가하는 스킬. Vue Router 5 기준이며 **5.7.6**에서 확인했다.
 
 > Vue Router 4를 쓰고 있다면 [파일 기반 라우팅](references/file-based-routing.md)만
 > 별도 패키지(`unplugin-vue-router`)가 필요하고, 나머지 내용은 그대로 적용할 수 있다.
 
 ## 필수 실행 체크리스트 (MANDATORY)
 
-**스킬 시작 즉시, 아래 항목을 TodoWrite에 1:1로 등록한 뒤 순서대로 진행한다. 건너뛰기 금지.**
+**아래 항목을 순서대로 진행한다. 건너뛰기 금지.** 할 일 목록 도구(Claude Code의 `TaskCreate` 등)가 있으면 1:1로 등록하고, 없으면 순서만 지킨다.
 
 1. 프로젝트 상태 감지 (1단계)
 2. 작업 모드 결정: 초기 도입 vs 부분 기능 추가 (2단계)
@@ -74,7 +74,7 @@ Vue 프로젝트가 아니면 사용자에게 알리고 중단한다.
 
 > `{pm}`은 프로젝트의 lock 파일로 판별한 패키지 매니저로 대체한다.
 > `pnpm-lock.yaml` -> `pnpm`, `yarn.lock` -> `yarn`, `bun.lockb` 또는 `bun.lock` -> `bun`, `package-lock.json` 또는 lock 파일 없음 -> `npm`.
-> `{pmx}`는 해당 패키지 매니저의 실행 명령으로 대체한다. `npm` -> `npx`, `pnpm` -> `pnpm dlx`, `yarn` -> `yarn dlx`, `bun` -> `bunx`.
+> `{pmx}`는 프로젝트에 설치된 명령을 실행하는 방법으로 대체한다. `npm` -> `npx`, `pnpm` -> `pnpm exec`, `yarn` -> `yarn`, `bun` -> `bunx`.
 
 ### 4단계: 기본 라우터 골격 생성 [조건: 라우터 파일 없을 때]
 
@@ -100,6 +100,9 @@ Vue 프로젝트가 아니면 사용자에게 알리고 중단한다.
 임포트 규칙: 상대 경로는 같은 폴더 안의 파일을 가져올 때만 쓴다. 다른 폴더의 파일은 `@/` 별칭으로 가져온다.
 
 **1) 페이지 컴포넌트**
+
+페이지의 루트는 **항상 존재하는 요소 하나**로 작성한다. 루트가 여러 개이거나 루트에 `v-if`를 쓰면
+나중에 페이지 전환 애니메이션을 넣을 때 동작하지 않는다.
 
 ```vue
 <!-- src/routes/pages/HomePage.vue -->
@@ -318,11 +321,13 @@ createApp(App).use(createPinia()).use(router).mount('#app')
       (빠뜨리면 `router.beforeEach`가 등록되지 않아 가드가 전혀 동작하지 않는다)
 - [ ] [파일 기반 라우팅] `typed-router.d.ts`가 생성돼 있고 `tsconfig.app.json`의 `include`에 포함됨
 - [ ] 사용자가 요청하지 않은 영역의 기존 파일이 수정되지 않음
-      (특히 기존 `main.ts`의 import와 `.use()` 체인이 보존됨)
+      (특히 기존 `main.ts`의 import와 `.use()` 체인이 보존됨).
+      `lint` 스크립트에 `--fix`가 있는 프로젝트라면 `{pmx} eslint <수정한 파일>`로 검사한다
 - [ ] `{pm} run lint` 통과
 - [ ] `{pm} run build` 통과 (TypeScript 검사 포함)
 
-`RouteMeta` 확장이 누락되면 `build`의 타입 검사에서 걸린다.
+`RouteMeta` 확장의 누락은 `meta.layout`만 `build`의 타입 검사에서 걸린다. `meta.auth` 같은 다른 속성은
+확장을 빠뜨리거나 이름을 잘못 써도(`isAuth`) `unknown`으로 통과하므로, 선언과 이름을 직접 대조한다.
 `lint` 스크립트가 없는 프로젝트(ESLint 미구성)는 그 항목을 "skipped"로 두고 근거를 적는다.
 
 **누락 항목이 있으면 해당 단계로 돌아가 즉시 보완한다.** 검증 통과 전에는 작업 종료 금지.

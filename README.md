@@ -193,10 +193,11 @@ npx skills add ParkYoungWoong/skills --skill vue-vite-scaffold
   - ESLint(`eslint-plugin-vue`, `@vue/eslint-config-typescript`) + Prettier
   - 경로 별칭 (`@/*`)
   - `.vscode/settings.json` (저장 시 자동 포매팅)
-  - `vue-tsc` 타입체크 스크립트
+  - `vue-tsc` 타입 검사와 ESLint 검증 스크립트
+- 스킬이나 `CLAUDE.md`가 먼저 들어 있는 폴더에서도 기존 파일을 지우지 않고 생성
 - 공식 스타터의 oxlint 버전 충돌 및 ESLint 중복 보고 해결
 - Vue 코딩 규칙 (`script setup`, `ref` 우선, 컴포저블, `scoped` 스타일)
-- Composition API / 컴포넌트 API 상세 가이드는 `references/`로 분리
+- 방식이 여러 가지인 곳의 선택 기준과 함정은 `references/`로 분리
 
 ### [vue-router-use](./skills/vue-router-use/SKILL.md)
 

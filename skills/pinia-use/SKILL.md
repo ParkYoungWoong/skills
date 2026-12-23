@@ -5,7 +5,7 @@ model: sonnet
 effort: high
 metadata:
   author: ParkYoungWoong
-  version: 1.1.0
+  version: 1.2.0
 ---
 
 # Pinia 사용 규칙
@@ -76,7 +76,8 @@ Pinia는 Vue의 공식 상태 관리 라이브러리다. Vuex의 변이(Mutation
    추가한다. 기존 `.use()` 체인은 유지한다.
 
 7. **검증.** `{pm} run lint`와 `{pm} run build`(TypeScript 검사 포함)를 실행해 통과를 확인한다.
-   `lint` 스크립트가 없는 프로젝트면 `build`만 실행한다.
+   `lint` 스크립트가 없는 프로젝트면 `build`만 실행하고,
+   `lint`에 `--fix`가 있으면 다른 파일까지 고치지 않도록 만든 파일만 ESLint로 검사한다.
 
 ### 기본 템플릿 (TypeScript, 옵션 스토어)
 
@@ -101,26 +102,7 @@ export const useCountStore = defineStore('count', {
 
 ### 기본 템플릿 (JavaScript, 옵션 스토어)
 
-타입 표기만 없을 뿐 구조는 TypeScript 템플릿과 같다.
-
-```js
-// src/stores/count.js
-import { defineStore } from 'pinia'
-
-export const useCountStore = defineStore('count', {
-  state: () => ({
-    count: 0
-  }),
-  getters: {
-    double: state => state.count * 2
-  },
-  actions: {
-    increase(value = 1) {
-      this.count += value
-    }
-  }
-})
-```
+TypeScript 템플릿에서 타입 표기(`as number[]`, 게터의 반환 타입)만 빼고 `.js`로 저장한다.
 
 ### 기본 템플릿 (셋업 스토어)
 
@@ -150,7 +132,6 @@ export const useCountStore = defineStore('count', () => {
 
 > `{pm}`은 프로젝트의 lock 파일로 판별한 패키지 매니저로 대체한다.
 > `pnpm-lock.yaml` -> `pnpm`, `yarn.lock` -> `yarn`, `bun.lockb` 또는 `bun.lock` -> `bun`, `package-lock.json` 또는 lock 파일 없음 -> `npm`.
-> `{pmx}`는 해당 패키지 매니저의 실행 명령으로 대체한다. `npm` -> `npx`, `pnpm` -> `pnpm dlx`, `yarn` -> `yarn dlx`, `bun` -> `bunx`.
 
 ```bash
 {pm} add pinia
@@ -384,25 +365,7 @@ const unsubscribe = countStore.$onAction(payload => {
 되지만, 셋업 스토어에는 상태만 만드는 함수가 없어 Pinia가 초기화 방법을 추측하지 않는다.
 
 셋업 스토어에서는 초기화 함수를 직접 만들어 반환한다. 이름을 `$reset`으로 지으면
-쓰는 쪽에서는 옵션 스토어와 똑같이 호출할 수 있다.
-
-```ts
-// src/stores/count.ts
-import { ref } from 'vue'
-import { defineStore } from 'pinia'
-
-export const useCountStore = defineStore('count', () => {
-  const count = ref(1)
-  const history = ref<number[]>([])
-
-  function $reset() {
-    count.value = 1
-    history.value = []
-  }
-
-  return { count, history, $reset }
-})
-```
+쓰는 쪽에서는 옵션 스토어와 똑같이 호출할 수 있다. 위의 "기본 템플릿 (셋업 스토어)"에 그 형태가 있다.
 
 개별 상태만 초기화해야 하면 별도 액션을 작성한다.
 
@@ -444,6 +407,6 @@ countStore.$dispose()
 
 | 필요한 것 | 스킬 |
 |---|---|
-| 프로젝트 기반 설정 (Tailwind, 경로 별칭, ESLint + Prettier), 컴포넌트 API 규칙(`references/components.md`) | `vue-vite-scaffold` |
+| 프로젝트 기반 설정 (Tailwind, 경로 별칭, ESLint + Prettier), Vue 코딩 규칙(`references/patterns.md`) | `vue-vite-scaffold` |
 | 라우팅 (Vue Router), 내비게이션 가드에서 스토어 사용 | `vue-router-use` |
 | 성능, 접근성, SEO 측정 | `lighthouse` |

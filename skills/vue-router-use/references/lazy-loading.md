@@ -81,6 +81,7 @@ import { isPageLoading } from '@/routes'
 <template>
   <Component :is="layouts[route.meta.layout || 'Default']">
     <div v-if="isPageLoading">로딩 중...</div>
+    <!-- 기존 출력부(<RouterView />)는 그대로 둔다 -->
     <RouterView />
   </Component>
 </template>

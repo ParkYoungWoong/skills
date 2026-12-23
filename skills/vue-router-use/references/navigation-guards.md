@@ -80,7 +80,7 @@ export const guestOnly: RouteGuard = {
 
 `router.beforeEach`의 콜백은 모든 페이지 접근 직전에 호출되며, `to`는 이동할 페이지의
 라우트 객체다. 레이아웃의 `meta.layout`을 확장했던 것처럼 `meta.auth`와 `meta.guestOnly`도
-확장한다. 확장하지 않으면 두 속성의 타입이 `unknown`으로 남는다.
+확장한다. 확장하지 않아도 두 속성이 `unknown` 타입으로 통과해 **빌드에서 걸리지 않으므로** 빠뜨리지 않는다.
 
 ```ts
 // src/routes/guards/index.ts
@@ -153,18 +153,20 @@ function handleSubmit(event: Event) {
 </script>
 
 <template>
-  <h1>Sign In page!</h1>
-  <form @submit.prevent="handleSubmit">
-    <input
-      name="email"
-      type="email"
-      placeholder="Email" />
-    <input
-      name="password"
-      type="password"
-      placeholder="Password" />
-    <button type="submit">로그인</button>
-  </form>
+  <section>
+    <h1>Sign In page!</h1>
+    <form @submit.prevent="handleSubmit">
+      <input
+        name="email"
+        type="email"
+        placeholder="Email" />
+      <input
+        name="password"
+        type="password"
+        placeholder="Password" />
+      <button type="submit">로그인</button>
+    </form>
+  </section>
 </template>
 ```
 

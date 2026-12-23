@@ -66,7 +66,7 @@ export default defineConfig({
 | `pages/about.vue` | `/about` |
 | `pages/movies.vue` | `/movies` |
 | `pages/movies/[movieId].vue` | `/movies/:movieId` |
-| `pages/[...pathMatch].vue` | `/:pathMatch(.*)*` (404) |
+| `pages/[...pathMatch].vue` | `/:pathMatch(.*)` (404) |
 
 `movies/[movieId].vue`는 `movies.vue`의 자식 라우트가 되어, `movies.vue`에 작성한
 `<RouterView />` 위치에 출력된다. `children` 속성을 폴더 구조가 대신한다.

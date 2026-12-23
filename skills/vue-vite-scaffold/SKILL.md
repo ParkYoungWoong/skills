@@ -1,11 +1,11 @@
 ---
 name: vue-vite-scaffold
-description: (heropy) Use when initializing a new Vite + Vue 3 project or when an existing Vite Vue project needs missing configuration (ESLint, Prettier, Tailwind CSS, VSCode settings, path aliases, oxlint). Also use when Vue component code in such a project must follow the project-wide coding conventions (script setup, ref over reactive, composables, scoped styles).
+description: (heropy) Use when initializing a new Vite + Vue 3 project or when an existing Vite Vue project needs missing configuration (ESLint, Prettier, Tailwind CSS, VSCode settings, path aliases, typecheck/lint scripts, oxlint). Also use when Vue component code in such a project must follow the project-wide coding conventions (script setup, ref over reactive, composables, scoped styles). 사용자가 "Vue 프로젝트 만들어 줘", "뷰 프로젝트 생성", "Vue 초기 설정", "Vue ESLint 설정", "Vue 컴포넌트 만들어 줘", "컴포저블"을 언급할 때도 이 스킬을 따른다.
 model: sonnet
 effort: high
 metadata:
   author: ParkYoungWoong
-  version: 1.1.0
+  version: 1.2.0
 ---
 
 # Vite Vue Project Scaffold
@@ -14,20 +14,21 @@ metadata:
 > 코딩 규칙 참고: https://www.heropy.dev/p/EzuOg2
 
 Vite 기반 Vue 3 프로젝트를 스캐폴딩하거나, 기존 프로젝트의 누락된 설정을 자동 보완하는 스킬.
+Vue 컴포넌트만 작성하는 요청이라면 아래 단계를 건너뛰고 "Vue 코딩 규칙"만 따른다.
 
 ## 필수 실행 체크리스트 (MANDATORY)
 
-**스킬 시작 즉시, 아래 항목을 TodoWrite에 1:1로 등록한 뒤 순서대로 진행한다. 건너뛰기 금지.**
+**아래 항목을 순서대로 진행한다. 건너뛰기 금지.** 할 일 목록 도구(Claude Code의 `TaskCreate` 등)가 있으면 1:1로 등록하고, 없으면 순서만 지킨다.
 
 1. 프로젝트 상태 감지 (1단계)
 2. 모드 결정: 스캐폴딩 모드 vs 보완 모드 (2단계)
-3. 프로젝트 생성 [스캐폴딩 모드일 때만] (3단계)
+3. 프로젝트 생성 및 데모 코드 정리 [스캐폴딩 모드일 때만] (3단계)
 4. Tailwind CSS 설치 및 구성 [tailwindcss 미설치 시] (4단계)
 5. 경로 별칭 구성 [vite.config/tsconfig에 alias 미설정 시] (5단계)
 6. ESLint + Prettier 구성 [eslint.config.* 파일이 없을 때] (6단계)
 7. Prettier 구성 파일 [Prettier 구성 파일이 없을 때 생성, 공식 스타터의 .prettierrc.json에는 병합, Oxfmt 프로젝트는 skip] (7단계)
 8. .vscode/settings.json 생성 [파일 없을 때] (8단계)
-9. typecheck 스크립트 구성 [TypeScript 프로젝트인데 typecheck 또는 type-check 스크립트가 없을 때] (9단계)
+9. 검증 스크립트 구성 [typecheck(TypeScript) 또는 lint 스크립트가 없을 때] (9단계)
 10. **최종 검증**: 1단계 감지 표를 다시 돌며 모든 구성이 충족됐는지 확인하고 실제로 실행해 본다 (10단계)
 
 각 항목은 조건 충족 시 "skipped"로 완료 처리하되, **조건 판단 근거(파일/패키지 존재 여부)를 명시**한 뒤 넘어간다.
@@ -40,27 +41,26 @@ Vite 기반 Vue 3 프로젝트를 스캐폴딩하거나, 기존 프로젝트의 
 
 | 확인 대상 | 감지 방법 |
 |-----------|-----------|
-| 빈 디렉토리 여부 | 현재 디렉토리에 파일이 없거나 `package.json`이 없음 |
+| 새 프로젝트 여부 | `package.json`이 없고, 있는 파일이 `.claude`, `.agents`, `.git`, `.gitignore`, `CLAUDE.md`, `AGENTS.md`, `README.md`, `skills-lock.json` 같은 설정과 문서뿐임 |
 | Vite 프로젝트 | `vite.config.ts` 또는 `vite.config.js` 존재 |
 | Vue | `package.json`의 dependencies에 `vue` 존재 |
 | TypeScript | `tsconfig.json` 또는 `tsconfig.app.json` 존재 |
 | 공식 스타터 여부 | `.oxlintrc.json` 또는 `eslint.config.ts` 존재 |
 | Tailwind CSS | `package.json`에 `tailwindcss` 존재 |
-| 전역 CSS 파일 | `src/main.ts`(또는 `src/main.js`)가 import하는 `.css` 파일 경로. Vite 템플릿은 `src/style.css`, 공식 스타터는 `src/assets/main.css` |
+| 전역 CSS 파일 | `src/main.ts`(또는 `src/main.js`)가 import하는 `.css` 파일 경로. 없으면 4단계에서 만든다 |
 | ESLint 구성 | `eslint.config.js`, `eslint.config.ts`, `eslint.config.mjs` 중 하나 존재 |
 | 포매터 종류 | `.oxfmtrc.json` 존재 -> Oxfmt, `.prettierrc*` 파일 또는 `package.json`의 `prettier` 키 존재 -> Prettier, 둘 다 없음 -> 없음 |
-| Prettier 구성 파일 | `.prettierrc`, `.prettierrc.json`, `.prettierrc.yaml` 등 `.prettierrc*` 파일 또는 `package.json`의 `prettier` 키 |
 | VSCode 설정 | `.vscode/settings.json` 파일 존재. `.vscode/extensions.json`만 있는 경우는 미설정으로 본다 |
 | 스크립트 | `package.json`의 `typecheck` 또는 `type-check`, `lint`, `format` 스크립트 존재 여부 |
 | 패키지 매니저 | `pnpm-lock.yaml` -> `pnpm`, `yarn.lock` -> `yarn`, `bun.lockb` 또는 `bun.lock` -> `bun`, `package-lock.json` 또는 lock 파일 없음 -> `npm` |
 
-> `{pm}`은 프로젝트의 lock 파일로 판별한 패키지 매니저로 대체한다.
-> `pnpm-lock.yaml` -> `pnpm`, `yarn.lock` -> `yarn`, `bun.lockb` 또는 `bun.lock` -> `bun`, `package-lock.json` 또는 lock 파일 없음 -> `npm`.
-> `{pmx}`는 해당 패키지 매니저의 실행 명령으로 대체한다. `npm` -> `npx`, `pnpm` -> `pnpm dlx`, `yarn` -> `yarn dlx`, `bun` -> `bunx`.
+> 아래 명령의 `{pm}`은 위 표에서 판별한 패키지 매니저로 대체한다.
+
+`package.json`이 없는데 소스 코드로 보이는 다른 파일이 있으면, 이 폴더에 만들어도 되는지 사용자에게 먼저 확인한다.
 
 ### 2단계: 분기 처리
 
-**빈 디렉토리인 경우 (스캐폴딩 모드):**
+**새 프로젝트인 경우 (스캐폴딩 모드):**
 
 1. 3단계 A(Vite 최소 템플릿)로 생성한다. 사용자가 "공식 스타터", "Official Vue Starter", "create-vue"를 언급한 경우에만 B로 생성한다. 어느 쪽인지 묻지 않는다.
 2. 아래 설정 전부 자동 적용
@@ -68,52 +68,69 @@ Vite 기반 Vue 3 프로젝트를 스캐폴딩하거나, 기존 프로젝트의 
 **기존 Vite Vue 프로젝트인 경우 (보완 모드):**
 
 1. 위 감지 기준으로 설치 상태 자동 판별
-2. 누락된 설정만 식별하여 자동 생성
-3. 이미 존재하는 설정 파일은 건드리지 않음. 같은 역할의 파일이 다른 이름으로 있으면(`eslint.config.ts`, `.prettierrc.json`) 새 파일을 만들지 않고 그 파일을 기준으로 병합한다
+2. 누락된 설정만 식별하여 질문 없이 자동 생성
+3. 이미 존재하는 설정 파일은 덮어쓰지 않는다. 같은 역할의 파일이 다른 이름으로 있으면(`eslint.config.ts`, `.prettierrc.json`) 새 파일을 만들지 않고 그 파일을 기준으로 병합한다
+4. 기존 소스 코드는 고치지 않는다. 새 구성에서 나온 ESLint 오류는 파일별 개수만 보고한다
 
 ### 3단계: 프로젝트 생성
 
-요구사항: Node.js 20.19+ (22.x를 쓴다면 22.12+). 공식 스타터(B)는 Node.js 22.18+ (24.x를 쓴다면 24.12+).
+요구사항: Node.js 20.19+ (22.x를 쓴다면 22.13+). 공식 스타터(B)는 Node.js 22.18+ (24.x를 쓴다면 24.12+).
+
+**현재 폴더에 바로 생성하지 않고, 하위 폴더에 생성한 뒤 옮긴다.** 이유는 두 가지다.
+
+- `create-vite`는 `.git` 말고 다른 파일이 하나라도 있으면(스킬을 설치하면 생기는 `.claude` 포함) 아무것도 만들지 않고 `Operation cancelled`로 끝난다. 이때도 종료 코드는 0이다.
+- **`--overwrite`는 절대 쓰지 않는다.** `.claude`와 `CLAUDE.md`까지 지운다.
+
+`<이름>`은 현재 폴더 이름을 소문자로 바꾸고, 영문자와 숫자가 아닌 글자는 하이픈으로 바꿔 쓴다. 한글 폴더처럼 영문자가 없으면 `vue-app`으로 한다. 새 프로젝트의 패키지 매니저는 `npm`이다.
+사용자가 다른 것을 원하면 중간의 `--`를 빼고 `pnpm create vite <이름> --template vue-ts --no-interactive`처럼 쓴다.
+`pnpm`에서 `--`를 남기면 `--template`이 무시되어 Vue가 아닌 프로젝트가 만들어진다.
 
 **A. Vite 최소 템플릿** (기본값. 이 스킬이 나머지 구성을 채운다)
 
 ```bash
-{pm} create vite@latest . -- --template vue-ts --no-interactive
+npm create vite@latest <이름> -- --template vue-ts --no-interactive
 ```
 
 JavaScript 프로젝트라면 `--template vue`를 쓴다.
 
 **B. Official Vue Starter** (사용자가 명시적으로 요청했을 때만. 라우터, Pinia, 테스트, 린터, 포매터를 한 번에 포함)
 
-스킬이 자동으로 진행할 때는 비대화형 플래그로 생성한다. create-vue는 DIRECTORY가 `.`이거나 유효한 패키지 이름이 아니면
-패키지 이름을 묻는 대화형으로 바뀌므로, 현재 폴더 이름(소문자, 하이픈만 허용)으로 하위 폴더에 생성한 뒤 내용을 현재 폴더로 옮긴다.
-
 ```bash
-{pm} create vue@latest <프로젝트_이름> -- --ts --router --pinia --vitest --eslint --prettier
-mv <프로젝트_이름>/.[!.]* <프로젝트_이름>/* . && rmdir <프로젝트_이름>
+npm create vue@latest <이름> -- --ts --router --pinia --vitest --eslint --prettier --bare
 ```
 
-사용자가 직접 대화형으로 만들 때는 다음 순서로 묻는다. `Select a variant`에서 공식 스타터를 고르면 이후 질문은 create-vue의 것이다.
+`--bare`는 데모 화면과 스타일을 뺀다. `src/stores/counter.ts` 예시는 남는데, 그대로 둔다. 이어서 아래 "공식 스타터 추가 처리"를 본다.
+
+**옮기기** (A, B 공통)
 
 ```bash
-{pm} create vite@latest <프로젝트_폴더_이름>
-
-  Select a framework: Vue
-  Select a variant: Official Vue Starter
-  Use TypeScript? Yes
-  Select features to include in your project:
-    JSX Support / Router (SPA development) / Pinia (state management) /
-    Vitest (unit testing) / End-to-End Testing / Linter (error prevention) /
-    Prettier (code formatting)
+# macOS, Linux
+mv -n <이름>/.[!.]* <이름>/* . ; rmdir <이름>
 ```
 
-`Linter (error prevention)`를 고르면 ESLint와 oxlint가 함께 들어간다. 실험 기능(`Enable experimental features`)에서
-`Replace Prettier with Oxfmt`, `Vue 3.6 (Release Candidate)`를 고를 수 있지만 이 스킬은 고르지 않는다.
+```powershell
+# Windows PowerShell
+Get-ChildItem -Force <이름> | Move-Item -Destination . ; Remove-Item <이름>
+```
 
-공식 스타터는 경로 별칭 `@`, `.editorconfig`, `.vscode/settings.json`, `eslint.config.ts`, `.prettierrc.json`,
-`type-check`와 `lint`, `format` 스크립트를 이미 포함하므로 **5, 6, 8, 9단계를 건너뛴다.**
-Tailwind는 포함되지 않으므로 4단계는 그대로 수행하고, 7단계는 `.prettierrc.json`에 병합한다.
-이어서 아래 "공식 스타터 추가 처리"를 본다.
+이름이 겹치는 파일은 옮겨지지 않고 하위 폴더에 남는다. `.gitignore`는 두 파일의 내용을 합치고, `README.md`는 기존 것을 남긴 뒤 하위 폴더를 지운다.
+`package.json`이 현재 폴더에 있는지 확인하고 `npm install`을 실행한다.
+
+**데모 코드 정리** (A에서만)
+
+데모 `src/style.css`에는 `h1`, `body`, `#app` 등의 스타일이 레이어 없이 들어 있어서 Tailwind 클래스보다 우선한다.
+남겨 두면 `<h1 class="text-sm">`이 무시되므로, **방금 이 스킬로 만든 프로젝트라면** 다음과 같이 비운다. 기존 프로젝트에서는 하지 않는다.
+
+- `src/style.css`의 내용을 모두 지운다 (4단계에서 Tailwind를 넣는다)
+- `src/components/HelloWorld.vue`와 `src/assets/`의 데모 이미지를 지운다
+- `src/App.vue`를 아래 내용으로 바꾼다
+
+```vue
+<!-- src/App.vue -->
+<template>
+  <h1>Hello Vue!</h1>
+</template>
+```
 
 ### 4단계: Tailwind CSS 설치 [조건: tailwindcss 미설치 시]
 
@@ -121,10 +138,8 @@ Tailwind는 포함되지 않으므로 4단계는 그대로 수행하고, 7단계
 {pm} add -D tailwindcss @tailwindcss/vite
 ```
 
-`vite.config.ts`의 기존 `plugins` 배열 끝에 Tailwind 플러그인(`tailwindcss()`)을 추가한다.
+`vite.config.ts`의 기존 `plugins` 배열 끝에 `tailwindcss()`를 추가한다.
 `vue()`, `vueDevTools()`, `resolve.alias` 등 기존 항목은 그대로 유지한다.
-
-Vite 최소 템플릿:
 
 ```ts
 // vite.config.ts
@@ -137,18 +152,26 @@ export default defineConfig({
 })
 ```
 
-공식 스타터:
+1단계에서 감지한 전역 CSS 파일 최상단에 추가한다. 뒤따르는 기존 `@import`는 유지한다.
+전역 CSS 파일이 없으면(`--bare`로 만든 공식 스타터) `src/assets/main.css`를 만들고 `src/main.ts`의 `App` import 앞에서 import한다.
+
+```css
+@import 'tailwindcss';
+```
+
+### 5단계: 경로 별칭 구성 [조건: vite.config 또는 tsconfig에 `@` alias 미설정 시]
+
+`vite.config.ts`에 `resolve.alias` 설정을 추가한다. 기존 `plugins`는 그대로 유지한다.
 
 ```ts
 // vite.config.ts
 import { fileURLToPath, URL } from 'node:url'
 import { defineConfig } from 'vite'
 import vue from '@vitejs/plugin-vue'
-import vueDevTools from 'vite-plugin-vue-devtools'
 import tailwindcss from '@tailwindcss/vite'
 
 export default defineConfig({
-  plugins: [vue(), vueDevTools(), tailwindcss()],
+  plugins: [vue(), tailwindcss()],
   resolve: {
     alias: {
       '@': fileURLToPath(new URL('./src', import.meta.url))
@@ -157,34 +180,10 @@ export default defineConfig({
 })
 ```
 
-1단계에서 감지한 전역 CSS 파일 최상단에 추가한다. 뒤따르는 기존 `@import`(공식 스타터의 `./base.css`)는 유지한다.
+**`'/src'`처럼 짧게 쓰지 않는다.** 스크립트의 import는 동작하지만, Tailwind 플러그인이 `<style>`의
+`@import '@/...'`를 컴퓨터의 최상위 경로에서 찾다가 `ENOENT`로 빌드가 실패한다.
 
-```css
-@import 'tailwindcss';
-```
-
-해당 CSS 파일이 `src/main.ts`에서 import되고 있는지 확인한다.
-
-### 5단계: 경로 별칭 구성 [조건: vite.config 또는 tsconfig에 `@` alias 미설정 시]
-
-`vite.config.ts`에 `resolve.alias` 설정을 추가한다. 기존 `plugins`는 그대로 유지한다.
-`@`와 `node_modules` 두 별칭을 항상 함께 추가한다.
-
-```ts
-// vite.config.ts
-export default defineConfig({
-  plugins: [vue(), tailwindcss()],
-  resolve: {
-    alias: [
-      { find: '@', replacement: '/src' },
-      { find: 'node_modules', replacement: '/node_modules' }
-    ]
-  }
-})
-```
-
-`node_modules` 별칭은 `<style>` 안에서 `@import 'node_modules/swiper/swiper.css'`처럼
-패키지 CSS를 가져올 때 쓴다.
+패키지의 CSS는 별칭 없이 패키지 이름으로 가져온다. (`@import 'swiper/swiper.css'`)
 
 TypeScript 프로젝트라면 `tsconfig.app.json`에 경로 별칭을 추가한다.
 Vite가 만든 `tsconfig.json`은 다른 구성 파일을 참조만 하므로 거기에 넣으면 동작하지 않는다.
@@ -193,8 +192,7 @@ Vite가 만든 `tsconfig.json`은 다른 구성 파일을 참조만 하므로 �
 {
   "compilerOptions": {
     "paths": {
-      "@/*": ["./src/*"],
-      "node_modules/*": ["./node_modules/*"]
+      "@/*": ["./src/*"]
     }
   }
 }
@@ -221,7 +219,7 @@ JavaScript 프로젝트:
 {pm} add -D eslint @eslint/js globals eslint-plugin-vue prettier eslint-config-prettier eslint-plugin-prettier
 ```
 
-Tailwind를 설치했다면 Prettier 플러그인도 함께 추가한다:
+Tailwind를 설치했다면 클래스 정렬 플러그인도 함께 추가한다:
 
 ```bash
 {pm} add -D prettier-plugin-tailwindcss
@@ -229,18 +227,6 @@ Tailwind를 설치했다면 Prettier 플러그인도 함께 추가한다:
 
 포매터가 Oxfmt(`.oxfmtrc.json` 존재)인 프로젝트에서는 `prettier`, `eslint-config-prettier`, `eslint-plugin-prettier`,
 `prettier-plugin-tailwindcss`를 설치하지 않고, 아래 구성에서 `prettierRecommended`를 뺀다.
-
-| 패키지 | 설명 |
-|---|---|
-| `eslint` | ESLint 코어 |
-| `@eslint/js` | ESLint 기본 추천 규칙 모음 |
-| `globals` | 실행 환경 전역 변수 목록 (JavaScript일 때) |
-| `eslint-plugin-vue` | Vue 문법 분석 및 검사 |
-| `@vue/eslint-config-typescript` | TypeScript 규칙 + `*.vue`의 `<script lang="ts">`를 분석할 파서 연결 |
-| `prettier` | Prettier 코어 |
-| `eslint-config-prettier` | Prettier와 충돌하는 ESLint 규칙 비활성화 |
-| `eslint-plugin-prettier` | Prettier 규칙을 ESLint 규칙으로 통합 |
-| `prettier-plugin-tailwindcss` | Tailwind 클래스 정렬 (Tailwind 설치 시) |
 
 프로젝트 루트에 `eslint.config.js`를 생성한다.
 
@@ -292,10 +278,11 @@ export default defineConfig([
 > 파서가 연결되지 않아 `Parsing error`가 발생한다.
 > `vueTsConfigs.recommended`는 TypeScript 규칙만 포함하므로, `no-empty` 같은 ESLint
 > 기본 추천 규칙까지 쓰려면 `js.configs.recommended`를 함께 넣는다.
->
-> ESLint 9부터 `eslint.config.js` 플랫 구성이 기본이고, 10에서 `.eslintrc.*` 지원이 제거됐다.
 
-사용자가 Vue 커스텀 규칙을 요청하면 구성의 **가장 마지막**에 아래 객체(조각)를 추가한다.
+**순서:** 프리셋 중에서는 `prettierRecommended`가 마지막이다. 앞에 두면 뒤따르는 프리셋이 포맷 규칙을 다시 켠다.
+사용자가 요청한 커스텀 규칙은 그보다 **뒤에** 둔다. 앞에 두면 `vue/html-self-closing` 같은 규칙을 Prettier 구성이 꺼 버린다.
+
+사용자가 Vue 커스텀 규칙을 요청하면 `prettierRecommended` 뒤에 아래 객체를 추가한다.
 
 ```js
 {
@@ -339,23 +326,7 @@ Tailwind를 설치하지 않았으면 `plugins` 항목을 뺀다.
 `$schema`는 유지하고, 스타터가 넣은 `printWidth`는 삭제해 두 스캐폴드(react-vite-scaffold, vue-vite-scaffold)의 규칙을 같게 맞춘다.
 `prettier-plugin-tailwindcss`가 설치되어 있지 않으면 `{pm} add -D prettier-plugin-tailwindcss`로 추가한다.
 
-```json
-{
-  "$schema": "https://json.schemastore.org/prettierrc",
-  "semi": false,
-  "singleQuote": true,
-  "singleAttributePerLine": true,
-  "bracketSameLine": true,
-  "endOfLine": "auto",
-  "trailingComma": "none",
-  "arrowParens": "avoid",
-  "plugins": ["prettier-plugin-tailwindcss"]
-}
-```
-
 ### 8단계: .vscode/settings.json [조건: 파일 없을 때]
-
-판단 기준은 `settings.json` 파일이다. Vite 템플릿이 만드는 `.vscode/extensions.json`만 있는 경우는 없는 것으로 보고 생성한다.
 
 ```json
 {
@@ -366,52 +337,61 @@ Tailwind를 설치하지 않았으면 `plugins` 항목을 뺀다.
 
 포매터가 Oxfmt인 프로젝트에서는 `editor.defaultFormatter`를 `oxc.oxc-vscode`로 둔다.
 
+Vite 템플릿의 `.gitignore`는 `.vscode/*`를 제외하므로, 이 설정을 팀과 공유하도록 `!.vscode/extensions.json` 아래에 `!.vscode/settings.json`을 추가한다.
+
 사용자에게 아래 VS Code 확장 설치를 안내한다.
 
+- `Vue.volar` (Vue - Official): Vue 프로젝트에 필수
 - `dbaeumer.vscode-eslint` (ESLint)
 - `esbenp.prettier-vscode` (Prettier - Code formatter)
-- `Vue.volar` (Vue - Official): Vue 프로젝트에 필수
 
-### 9단계: typecheck 스크립트 [조건: TypeScript 프로젝트인데 typecheck 또는 type-check 스크립트가 없을 때]
+### 9단계: 검증 스크립트 [조건: typecheck(TypeScript) 또는 lint 스크립트가 없을 때]
 
-`<template>` 안의 타입 오류는 편집기를 열지 않으면 드러나지 않는다.
-존재하지 않는 속성 참조, 문자열 자리에 들어간 `ref` 객체, 잘못 쓴 Props 이름이 모두 여기서 걸린다.
-**AI가 작성한 Vue 코드를 검증하는 가장 중요한 수단이다.**
-
-`vue-tsc`와 `typescript`가 없으면 설치한다:
-
-```bash
-{pm} add -D vue-tsc typescript
-```
-
-`package.json`에 스크립트를 추가한다. `lint` 스크립트가 이미 있으면(공식 스타터의 `run-s "lint:*"` 등) 건드리지 않는다.
+`package.json`에 **없는 스크립트만** 추가한다. 이미 있으면(공식 스타터의 `type-check`, `run-s "lint:*"` 등) 건드리지 않는다.
+`typecheck`는 TypeScript 프로젝트에만 넣는다.
 
 ```json
 {
   "scripts": {
     "typecheck": "vue-tsc --build",
-    "lint": "eslint . --fix"
+    "lint": "eslint ."
   }
 }
 ```
 
+`lint`에는 `--fix`를 넣지 않는다. 넣으면 검증하려고 실행한 명령이 요청받지 않은 파일까지 고친다.
+
+`<template>` 안의 타입 오류는 편집기를 열지 않으면 드러나지 않는다.
+존재하지 않는 속성 참조, 문자열 자리에 들어간 `ref` 객체, 잘못 쓴 Props 이름이 모두 `typecheck`에서 걸린다.
+**AI가 작성한 Vue 코드를 검증하는 가장 중요한 수단이다.**
+
+`vue-tsc`나 `typescript`가 없으면 설치한다. **`typescript`는 버전을 6으로 지정한다.**
+2026년 12월 기준으로 `vue-tsc`(3.4)와 `typescript-eslint`(8.76)는 TypeScript 7에서 실행되지 않는데, 버전을 생략하면 7이 설치된다.
+
+```bash
+{pm} add -D vue-tsc typescript@6
+```
+
 ### 10단계: 최종 검증 (MANDATORY)
+
+스캐폴딩 모드라면 먼저 템플릿이 만든 파일의 포맷을 한 번 맞춘다. A는 `npx eslint . --fix`, B는 ESLint가 포맷을 검사하지 않으므로 `npx prettier --write src "*.{ts,json}"`를 실행한다.
+`prettier --write .`은 `.claude`와 `CLAUDE.md`까지 고치므로 쓰지 않는다.
+보완 모드에서는 실행하지 않는다.
 
 모든 단계 수행 후, 1단계의 감지 표를 **다시 한 번 스캔**하고 실제로 명령을 실행해 확인한다.
 
-- [ ] `tailwindcss`, `@tailwindcss/vite` 설치됨 + `vite.config.ts`에 플러그인 등록됨(기존 플러그인 유지) + 전역 CSS에 `@import 'tailwindcss'` 존재
-- [ ] [Vite 템플릿] `vite.config.ts`와 `tsconfig.app.json`(TypeScript) 모두에 `@`, `node_modules` 경로 별칭 존재. [공식 스타터] `@` 별칭 존재
-- [ ] `prettier` 설치됨 (Oxfmt 프로젝트 제외)
-- [ ] [이 스킬이 eslint.config.*를 만든 경우] `eslint-config-prettier`, `eslint-plugin-prettier` 설치됨
-- [ ] `eslint.config.*`의 **맨 마지막** 항목이 `prettierRecommended` 또는 `skipFormatting`
+- [ ] 생성 전에 있던 파일(`.claude`, `CLAUDE.md` 등)이 그대로 남아 있고, 생성용 하위 폴더는 없음
+- [ ] `tailwindcss`, `@tailwindcss/vite` 설치됨 + `vite.config.ts`에 플러그인 등록됨(기존 플러그인 유지) + 전역 CSS에 `@import 'tailwindcss'`가 있고 그 파일을 `src/main.ts`가 import함
+- [ ] [스캐폴딩 모드 A] `src/style.css`에 데모 스타일이 남아 있지 않음
+- [ ] `vite.config.ts`와 `tsconfig.app.json`(TypeScript) 모두에 `@` 경로 별칭 존재
+- [ ] [이 스킬이 eslint.config.*를 만든 경우] 프리셋 중 `prettierRecommended`가 마지막이고, 그 뒤에는 사용자가 요청한 커스텀 규칙만 있음
 - [ ] Prettier 구성 파일(`.prettierrc*`) 존재. Tailwind 설치 시 `plugins`에 `prettier-plugin-tailwindcss` 포함 (Oxfmt 프로젝트 제외)
 - [ ] [Oxfmt 프로젝트] `.oxfmtrc.json`과 `format` 스크립트가 변경되지 않음
 - [ ] `.vscode/settings.json` 존재
-- [ ] [TypeScript] `typecheck` 또는 `type-check` 스크립트 존재
-- [ ] 이 스킬이 생성하거나 수정한 `.vue` 파일이 "Vue 코딩 규칙"을 지킨다 (`<script setup lang="ts">`, `scoped` 스타일, `@/` 별칭)
+- [ ] 이 스킬이 생성하거나 수정한 `.vue` 파일이 "Vue 코딩 규칙"을 지킨다
 - [ ] [TypeScript] `{pm} run typecheck` (공식 스타터는 `type-check`) 통과
-- [ ] `{pm} run lint` 통과
-- [ ] `{pm} run build` 통과 (TypeScript 검사 포함)
+- [ ] `{pm} run lint` 통과. 보완 모드에서 기존 코드 때문에 실패하면 고치지 않고 파일별 개수만 보고한다
+- [ ] `{pm} run build` 통과
 
 **누락 항목이 있으면 해당 단계로 돌아가 즉시 보완한다.** 검증 통과 전에는 작업 종료 금지.
 
@@ -419,85 +399,20 @@ Tailwind를 설치하지 않았으면 `plugins` 항목을 뺀다.
 
 3단계에서 공식 스타터로 생성했거나, 기존 프로젝트에 `.oxlintrc.json`이나 `eslint.config.ts`가 있으면 아래를 확인한다.
 
-- 5, 6, 8, 9단계는 건너뛴다. 4단계는 기존 `plugins`를 유지한 채 수행하고, 7단계는 `.prettierrc.json`에 병합한다.
-- 스타터에서 라우터를 골랐다면 `src/router/index.ts`와 `src/views/`가 이미 있다. 이 경우 `vue-router-use` 스킬은 부분 기능 추가 모드로만 쓴다.
-
-### 린터 버전 맞추기
-
-`eslint-plugin-oxlint`와 `oxlint`는 **같은 버전이어야 한다.** 템플릿 구성 문제로
-버전이 달라 설치가 실패할 수 있다.
-
-```bash
-npm error code ERESOLVE
-npm error Found: oxlint@1.74.0
-npm error Could not resolve dependency:
-npm error peer oxlint@"~1.73.0" from eslint-plugin-oxlint@1.73.0
-```
-
-이 경우 `package.json`에서 두 패키지 버전을 **더 낮은 쪽으로** 맞춘 뒤 다시 설치한다.
-둘 다 같은 최신 버전으로 올려도 된다.
-
-```json
-{
-  "devDependencies": {
-    "eslint-plugin-oxlint": "~1.73.0",
-    "oxlint": "~1.73.0"
-  }
-}
-```
-
-### ESLint와 oxlint 중복 제거
-
-oxlint는 Rust로 만든 빠른 린터지만, 타입 정보를 쓰는 규칙이나 `eslint-plugin-vue`의
-Vue 전용 규칙까지 대신하지는 못해서 ESLint를 함께 쓴다. 둘은 검사 범위가 겹치므로
-그대로 두면 같은 문제를 두 번 보고한다. `eslint.config.ts`의
-`buildFromOxlintConfigFile` 호출이 이를 해결한다.
-스타터가 만든 `eslint.config.ts`에 Vitest 블록(`pluginVitest`, `files: ['src/**/__tests__/*']`)이 있으면 그대로 둔다.
-
-```ts
-// eslint.config.ts
-import { globalIgnores } from 'eslint/config'
-import {
-  defineConfigWithVueTs,
-  vueTsConfigs
-} from '@vue/eslint-config-typescript'
-import pluginVue from 'eslint-plugin-vue'
-import pluginOxlint from 'eslint-plugin-oxlint'
-import skipFormatting from 'eslint-config-prettier/flat'
-
-export default defineConfigWithVueTs(
-  { files: ['**/*.{vue,ts,mts,tsx}'] },
-  globalIgnores(['**/dist/**', '**/dist-ssr/**', '**/coverage/**']),
-  ...pluginVue.configs['flat/essential'],
-  vueTsConfigs.recommended,
-  ...pluginOxlint.buildFromOxlintConfigFile('.oxlintrc.json'),
-  skipFormatting
-)
-```
-
-`{pm} run lint`는 oxlint를 먼저 돌리고 ESLint를 이어서 돌린다.
-
-### 파일 중첩
-
-공식 스타터는 `.vscode/settings.json`에 파일 중첩(File Nesting)을 켜 둔다.
-사용자가 불편하다고 하면 제거하지 말고 `false`로 **명시**한다. 그래야 전역 설정과
-무관하게 이 프로젝트에서만 꺼진다.
-
-```json
-{
-  "explorer.fileNesting.enabled": false
-}
-```
+- 경로 별칭, ESLint 구성, `.vscode/settings.json`, 검증 스크립트를 이미 포함하므로 **5, 6, 8, 9단계를 건너뛴다.** Tailwind는 없으므로 4단계는 수행하고, 7단계는 `.prettierrc.json`에 병합한다.
+- `.vscode/settings.json`이 이미 있어도 `.gitignore`가 제외하므로, 8단계의 `.gitignore` 예외 한 줄은 추가한다.
+- `src/router/index.ts`와 `src/stores/`가 이미 있다. `vue-router-use`와 `pinia-use` 스킬은 이 폴더와 선언 형식(셋업 스토어)을 그대로 따른다.
+- oxlint와 ESLint를 함께 쓴다. oxlint는 `eslint-plugin-vue`의 Vue 전용 규칙을 대신하지 못하므로 ESLint를 빼지 않는다. 겹치는 규칙은 `eslint.config.ts`의 `buildFromOxlintConfigFile`이 꺼 주므로 이 호출을 지우지 않는다.
+- 설치가 `ERESOLVE`로 실패하고 메시지에 `peer oxlint`가 있으면, `package.json`의 `oxlint`와 `eslint-plugin-oxlint`를 **같은 버전으로** 맞추고 다시 설치한다.
+- 사용자가 VS Code의 파일 중첩이 불편하다고 하면, `.vscode/settings.json`의 `explorer.fileNesting.enabled`를 지우지 말고 `false`로 바꾼다.
 
 ## Vue 코딩 규칙
 
 생성한 프로젝트에서 Vue 코드를 작성할 때 따르는 규칙이다.
 프로젝트에 `CLAUDE.md`나 `.claude/rules/vue.md`가 있으면 그 내용이 이 스킬보다 우선한다. 기존 코드가 있으면 파일 위치, 이름, 선언 형식을 먼저 확인하고 같은 스타일로 만든다.
 
-- 모든 Vue 컴포넌트는 `<script setup lang="ts">`를 사용한다. Options API는 쓰지 않는다.
+- 모든 Vue 컴포넌트는 `<script setup lang="ts">`를 사용한다. Options API는 쓰지 않는다. (JavaScript 프로젝트는 `lang="ts"`만 뺀다)
 - 반응형 상태는 `ref()`를 기본으로 쓴다. `reactive()`는 특수한 상황이 아니면 쓰지 않는다.
-  `reactive()`는 원시형에서 반응성을 잃고 구조 분해에서도 반응성이 끊어진다.
-  두 함수가 섞이면 어느 쪽 제약이 걸리는지 매번 판단해야 하고, 틀리면 화면이 갱신되지 않는 버그가 된다.
 - 파생 값은 `computed()`로 만든다. `watch()`로 다른 상태를 갱신해 파생 값을 만들지 않는다.
 - 로직 재사용은 컴포저블로 한다. 믹스인(mixin)은 쓰지 않는다.
 - 컴포저블 파일은 `src/composables/useXxx.ts`에 두고, 함수 이름은 `use` 접두사로 시작한다.
@@ -506,23 +421,9 @@ export default defineConfigWithVueTs(
 - 상대 경로는 같은 폴더 안의 파일을 가져올 때만 쓴다. 다른 폴더의 파일은 `@/` 별칭으로 가져온다.
 - Props는 `defineProps<T>()` 형태의 타입 기반 선언만 쓴다.
 - 컴포넌트 사이 통신은 Props와 Emits로 한다. `provide` / `inject`는 레이아웃 수준에서만 쓴다.
-- 템플릿과 JSX에서 속성이 2개 이상이면 한 줄에 하나씩 쓴다. (`.prettierrc`의 `singleAttributePerLine`)
 
-문법 상세는 아래 참조 문서를 필요할 때만 읽는다.
-
-| 파일 | 다루는 내용 |
-|---|---|
-| [references/composition-api.md](references/composition-api.md) | 반응형 데이터(`ref` vs `reactive`), 템플릿 문법, 양식 바인딩, `computed`와 `watch`, 생명주기 훅, 컴포저블 |
-| [references/components.md](references/components.md) | 컴파일러 매크로, Props, Emits, Slots, 폴스루 속성, `v-model`, 동적 컴포넌트, `provide`/`inject` |
-
-## 주의사항
-
-- 프로젝트에 `CLAUDE.md`나 `.claude/rules/vue.md`가 있으면 그 내용이 이 스킬보다 우선한다. 기존 코드가 있으면 파일 위치, 이름, 선언 형식을 먼저 확인하고 같은 스타일로 만든다.
-- 이미 존재하는 설정 파일은 덮어쓰지 않는다. 같은 역할의 파일이 있으면 병합만 한다
-- 기존 프로젝트 보완 모드에서는 질문 없이 자동으로 진행한다
-- `prettierRecommended`(또는 `skipFormatting`)는 항상 ESLint 구성의 **마지막**에 온다.
-  앞에 두면 뒤따르는 구성이 포맷 규칙을 다시 켠다
-- 빈 디렉토리(스캐폴딩 모드)에서는 `npm`을 사용한다
+컴포넌트나 컴포저블을 작성하거나 고칠 때는 [references/patterns.md](references/patterns.md)를 읽는다.
+위 규칙의 이유와, 타입 검사에 걸리지 않는 Vue의 함정을 정리한 문서다.
 
 ## 함께 보는 스킬
 
