@@ -200,12 +200,30 @@ $files | Where-Object { (Get-Item -LiteralPath $_ -ErrorAction SilentlyContinue)
 
 gh를 설치할 수 없을 때는 Git만으로 진행한다.
 
-1. 사용자가 GitHub에서 빈 저장소를 만들게 한다.
+1. 첫 커밋 전에 커밋 작성자 정보와 기본값을 설정한다. 이름과 메일은 [아래 방법](#gh-없이-작성자-정보-정하기)으로 정하고, 나머지 값은 SKILL.md 4단계의 표를 따른다.
+2. 사용자가 GitHub에서 빈 저장소를 만들게 한다.
 
    ```plaintext
    지금 할 일: https://github.com/new 에서 저장소 이름을 입력하고 Private을 고른 뒤,
    README 추가 같은 옵션은 선택하지 않고 Create repository를 누르세요. 만들어진 주소를 알려 주세요.
    ```
 
-2. `git remote add origin <주소>`로 연결하고 `git push -u origin main`으로 올린다.
-3. 첫 푸시에서 로그인을 요구한다. Windows는 Git Credential Manager가 브라우저 로그인 창을 띄운다. macOS와 Linux는 사용자 이름과 개인 액세스 토큰(Settings > Developer settings > Personal access tokens)을 터미널에 입력해야 하므로, 사용자가 자기 터미널에서 푸시하게 한다. 토큰을 대신 받지 않는다.
+3. `git remote add origin <주소>`로 연결하고 `git push -u origin main`으로 올린다.
+4. 첫 푸시에서 로그인을 요구한다. Windows는 Git Credential Manager가 브라우저 로그인 창을 띄운다. macOS와 Linux는 사용자 이름과 개인 액세스 토큰(Settings > Developer settings > Personal access tokens)을 터미널에 입력해야 하므로, 사용자가 자기 터미널에서 푸시하게 한다. 토큰을 대신 받지 않는다.
+
+### gh 없이 작성자 정보 정하기
+
+GitHub 아이디만 알면 로그인하지 않고도 공개 프로필에서 이름과 noreply 주소에 쓸 번호를 얻는다. 아이디를 모르면 묻는다.
+
+```bash
+curl -fsS https://api.github.com/users/<아이디> | grep -E '^ *"(login|id|name)":'
+```
+
+```powershell
+Invoke-RestMethod https://api.github.com/users/<아이디> | Select-Object login, id, name
+```
+
+- `user.name`은 사용자가 알려 준 이름, 프로필 이름(`name`), 아이디 순서로 정한다.
+- `user.email`은 `<id>+<login>@users.noreply.github.com`이다. 사용자가 커밋에 쓸 메일을 정했으면 그 메일을 쓴다.
+- 로그인으로 확인한 값이 아니므로, 설정하기 전에 찾은 아이디와 이름을 보여 주고 본인 계정이 맞는지 확인받는다.
+- 조회가 안 되면(네트워크 차단, 요청 한도 초과) 커밋에 쓸 이름과 메일을 묻는다. 메일은 커밋에 공개되며, GitHub의 Settings > Emails에 나오는 noreply 주소를 써도 된다고 알린다.

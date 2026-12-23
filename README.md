@@ -277,6 +277,7 @@ npx skills add ParkYoungWoong/skills --skill github-workflow
 - GitHub 계정 자동 탐색 (gh 계정, 원격 주소, 키체인/자격 증명 관리자), 찾지 못하거나 후보가 여럿일 때만 질문
 - 브라우저 기반 `gh auth login`과 `gh auth setup-git`으로 git과 gh를 같은 계정에 연결
 - 비어 있는 전역 설정만 채움 (noreply 커밋 메일, `init.defaultBranch`, `pull.rebase`, `core.quotepath`)
+- 이름과 메일을 먼저 알려 준 경우와 GitHub CLI를 설치할 수 없는 환경에서도 커밋 작성자 정보 설정
 - 업로드 전 비밀 정보 파일, 50MB/100MB 넘는 파일, `.gitignore` 누락 점검 후 비공개 저장소 생성과 푸시
 - 설치, 로그인, 새 저장소처럼 남는 일은 한 번에 묶어 승인, 단계별 진행 표시(`[2/5] ... (1~2분)`)로 오래 걸리는 단계 안내
 - 사용자 수준에 맞춘 설명 (전문가는 결과만, 처음 쓰는 사람은 용어 첫 등장 때만 짧은 풀이)

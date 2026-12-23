@@ -5,7 +5,7 @@ model: sonnet
 effort: high
 metadata:
   author: ParkYoungWoong
-  version: 1.0.1
+  version: 1.1.0
 ---
 
 # Git/GitHub 작업
@@ -127,7 +127,7 @@ SSH나 기존 자격 증명으로 이미 푸시가 되던 환경은 건드리지
 
 ### 커밋 작성자와 기본값
 
-적용되는 값이 없을 때만(시스템, 전역 설정 모두 비어 있을 때) `git config --global`로 채운다. 값은 `gh api user --jq '.login, .name, .id'`로 얻는다.
+적용되는 값이 없을 때만(시스템, 전역 설정 모두 비어 있을 때) `git config --global`로 채운다. 값은 `gh api user --jq '.login, .name, .id'`로 얻는다. gh를 쓸 수 없으면 [gh 없이 작성자 정보 정하기](references/setup.md#gh-없이-작성자-정보-정하기)를 따른다.
 
 | 설정 | 값 | 이유 |
 | --- | --- | --- |
@@ -137,7 +137,14 @@ SSH나 기존 자격 증명으로 이미 푸시가 되던 환경은 건드리지
 | `pull.rebase` | `false` | 풀 방식을 정하지 않아 생기는 오류를 막는다 |
 | `core.quotepath` | `false` | 한글 파일 이름이 `\355\225\234`처럼 보이지 않게 한다 |
 
-사용자가 실제 메일을 원하면 그 메일을 쓴다. Windows에서 `core.autocrlf`가 비어 있으면 `true`로 둔다.
+사용자가 이름이나 메일을 먼저 알려 줬으면 다음과 같이 쓴다.
+
+- 이름(닉네임)은 `user.name`에 그대로 넣는다.
+- 메일은 커밋에 쓰라고 한 경우에만 `user.email`에 넣는다. 계정 메일이라고만 알려 줬으면 noreply 주소를 계획에 넣고, 커밋에 적힌 메일은 공개된다는 이유와 함께 알려 준 메일로 바꿀 수 있다고 쓴다.
+- 이름과 메일은 커밋에 적힐 뿐 로그인을 대신하지 않는다. 푸시까지 하려면 GitHub 로그인이 따로 필요하다고 알린다.
+- 알려 준 아이디가 로그인한 계정과 다르면 어느 계정으로 할지 묻는다.
+
+Windows에서 `core.autocrlf`가 비어 있으면 `true`로 둔다.
 
 ## 5단계: 요청한 작업
 
